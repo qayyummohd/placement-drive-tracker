@@ -18,7 +18,11 @@ function studentOnly(req, res, next) {
     return res.status(403).json({ error: "Students only" });
   next();
 }
-
+router.get("/", adminOnly, async (req, res) => {
+  res.json(await Application.find()
+    .populate("student", "name email branch cgpa")
+    .populate("drive", "company role"));
+});
 router.get("/mine", studentOnly, async (req, res) => {
   res.json(await Application.find({ student: req.user.id }).populate("drive"));
 });

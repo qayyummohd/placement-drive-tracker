@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-
+import Admin from "./Admin.jsx";
 async function api(path, options = {}, token) {
   const res = await fetch("/api" + path, {
     ...options,
@@ -16,6 +16,7 @@ async function api(path, options = {}, token) {
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [form, setForm] = useState({ name: "", email: "", password: "", branch: "", cgpa: "" });
+  const [statusMap, setStatusMap] = useState({});
   const [isRegister, setIsRegister] = useState(false);
   const [drives, setDrives] = useState([]);
   const [applied, setApplied] = useState([]);
@@ -32,7 +33,10 @@ export default function App() {
     if (!token) return;
     api("/drives").then(setDrives).catch(e => setMessage(e.message));
     api("/applications/mine", {}, token)
-      .then(list => setApplied(list.map(a => a.drive?._id)))
+            .then(list => {
+        setApplied(list.map(a => a.drive?._id));
+        setStatusMap(Object.fromEntries(list.map(a => [a.drive?._id, a.status])));
+      })
       .catch(e => setMessage(e.message));
   }, [token]);
 
@@ -82,7 +86,9 @@ export default function App() {
       </button>
     </form>
   );
-
+  const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  if (JSON.parse(atob(payload)).role === "admin")
+    return <Admin api={api} token={token} onLogout={logout} />;
   return (
     <main>
       <h1>Placement Drives</h1>
@@ -93,7 +99,7 @@ export default function App() {
           <h3>{d.company}: {d.role}</h3>
           <p>{d.packageLpa} LPA | Min CGPA {d.minCgpa} | Last date {d.deadline.slice(0, 10)}</p>
           <button disabled={applied.includes(d._id)} onClick={() => apply(d._id)}>
-            {applied.includes(d._id) ? "Applied" : "Apply"}
+                        {applied.includes(d._id) ? `Status: ${statusMap[d._id] || "applied"}` : "Apply"}
           </button>
         </div>
       ))}
