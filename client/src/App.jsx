@@ -15,7 +15,8 @@ async function api(path, options = {}, token) {
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", branch: "", cgpa: "" });
+  const [isRegister, setIsRegister] = useState(false);
   const [drives, setDrives] = useState([]);
   const [applied, setApplied] = useState([]);
   const [message, setMessage] = useState("");
@@ -35,11 +36,12 @@ export default function App() {
       .catch(e => setMessage(e.message));
   }, [token]);
 
-  async function login(e) {
+   async function login(e) {
     e.preventDefault();
     try {
-      const data = await api("/auth/login",
-        { method: "POST", body: JSON.stringify(form) });
+      const body = JSON.stringify(form);
+      if (isRegister) await api("/auth/register", { method: "POST", body });
+      const data = await api("/auth/login", { method: "POST", body });
       localStorage.setItem("token", data.token);
       setToken(data.token);
       setMessage("");
@@ -58,15 +60,26 @@ export default function App() {
     }
   }
 
+   const input = (key, placeholder, type = "text") => (
+    <input type={type} placeholder={placeholder} value={form[key]} required
+      step={type === "number" ? "0.01" : undefined}
+      onChange={e => setForm({ ...form, [key]: e.target.value })} />
+  );
+
   if (!token) return (
     <form onSubmit={login}>
       <h1>Placement Tracker</h1>
-      <input type="email" placeholder="Email" value={form.email}
-        onChange={e => setForm({ ...form, email: e.target.value })} />
-      <input type="password" placeholder="Password" value={form.password}
-        onChange={e => setForm({ ...form, password: e.target.value })} />
-      <button>Log in</button>
+      {isRegister && input("name", "Full name")}
+      {input("email", "Email", "email")}
+      {input("password", "Password", "password")}
+      {isRegister && input("branch", "Branch")}
+      {isRegister && input("cgpa", "CGPA", "number")}
+      <button>{isRegister ? "Register" : "Log in"}</button>
       <p>{message}</p>
+      <button type="button"
+        onClick={() => { setIsRegister(!isRegister); setMessage(""); }}>
+        {isRegister ? "Have an account? Log in" : "New student? Register"}
+      </button>
     </form>
   );
 
