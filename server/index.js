@@ -3,9 +3,10 @@ import mongoose from "mongoose";
 import Drive from "./Drive.js";
 import authRoutes, { adminOnly } from "./auth.js";
 import applicationRoutes from "./applications.js";
-
+import { fileURLToPath } from "node:url";
 const app = express();
 app.use(express.json());
+app.use(express.static(fileURLToPath(new URL("../client/dist", import.meta.url))));
 app.use("/api/auth", authRoutes);
 app.use("/api/applications", applicationRoutes);
 
@@ -36,5 +37,10 @@ app.use((err, req, res, next) => {
   res.status(err.status || (badInput ? 400 : 500)).json({ error: err.message });
 });
 
-await mongoose.connect("mongodb://127.0.0.1:27017/placement_tracker");
+await mongoose.connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/placement_tracker");
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, (err) => {
+  if (err) throw err;
+  console.log(`Server running on port ${PORT}`);
+});
 app.listen(5000, () => console.log("Server running on port 5000"));
