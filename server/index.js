@@ -4,6 +4,7 @@ import Drive from "./Drive.js";
 import authRoutes, { adminOnly } from "./auth.js";
 import applicationRoutes from "./applications.js";
 import { fileURLToPath } from "node:url";
+
 const app = express();
 app.use(express.json());
 app.use(express.static(fileURLToPath(new URL("../client/dist", import.meta.url))));
@@ -43,4 +44,3 @@ app.listen(PORT, (err) => {
   if (err) throw err;
   console.log(`Server running on port ${PORT}`);
 });
-app.listen(5000, () => console.log("Server running on port 5000"));
